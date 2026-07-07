@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu Học Tập Tương Tác - Toán 6</title>
+    <style>
+        /* === BIẾN MÀU SẮC & FONT === */
+        :root {
+            --primary: #003366; /* Xanh đậm */
+            --secondary: #FF1493; /* Hồng đậm */
+            --accent: #FFD700; /* Vàng */
+            --bg-color: #F8F9FA;
+            --text-main: #333;
+            --correct: #4CAF50;
+            --incorrect: #F44336;
+            --font-main: 'Segoe UI', Quicksand, 'Helvetica Neue', sans-serif;
+        }
+
+        /* === CÀI ĐẶT CƠ BẢN === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-main);
+        }
+        
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        /* === MÀN HÌNH BẮT ĐẦU === */
+        #start-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--primary), #00509e);
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .start-box {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 2px solid var(--accent);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 { color: var(--accent); margin-bottom: 10px; font-size: 2.2em; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        h2 { color: white; font-weight: normal; margin-bottom: 30px; font-size: 1.2em; }
+
+        .input-group { margin-bottom: 20px; text-align: left; }
+        .input-group label { display: block; font-weight: bold; margin-bottom: 5px; color: var(--accent); }
+        .input-group input {
+            width: 100%; padding: 12px 15px; border: none; border-radius: 10px;
+            font-size: 1.1em; outline: none; transition: 0.3s;
+        }
+        .input-group input:focus { box-shadow: 0 0 10px var(--secondary); }
+
+        .btn {
+            background: var(--secondary); color: white; border: none; padding: 15px 30px;
+            font-size: 1.2em; font-weight: bold; border-radius: 30px; cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            text-transform: uppercase; letter-spacing: 1px;
+            display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .btn:hover { transform: scale(1.05); background: #e00078; box-shadow: 0 5px 15px rgba(255, 20, 147, 0.4); }
+        .btn:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+        .btn-primary { background: var(--primary); }
+        .btn-primary:hover { background: #002244; box-shadow: 0 5px 15px rgba(0, 51, 102, 0.4); }
+        .btn-accent { background: var(--accent); color: var(--primary); }
+        .btn-accent:hover { background: #e6c200; box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4); }
+
+        /* === HEADER PHIẾU HỌC TẬP === */
+        header {
+            background: var(--primary); color: white; padding: 15px 30px;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .student-info-bar span { margin-right: 20px; font-weight: bold; color: var(--accent); }
+        .controls { display: flex; align-items: center; gap: 20px; }
+        .timer { font-size: 1.5em; font-weight: bold; color: var(--accent); background: rgba(0,0,0,0.2); padding: 5px 15px; border-radius: 20px; }
+        
+        .progress-container { width: 100%; height: 6px; background: #ddd; position: sticky; top: 62px; z-index: 99; }
+        .progress-bar { height: 100%; background: var(--secondary); width: 0%; transition: width 0.3s; }
+
+        /* === PHẦN NỘI DUNG CÂU HỎI === */
+        #quiz-content { padding: 40px 30px; display: none; }
+        .question-block {
+            background: white; padding: 25px; border-radius: 15px; margin-bottom: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); border: 2px solid transparent;
+            transition: 0.3s; position: relative;
+        }
+        .question-block:hover { border-color: var(--accent); transform: translateY(-3px); }
+        .question-title {
+            font-size: 1.3em; color: var(--primary); font-weight: bold; margin-bottom: 15px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 2px dashed #eee; padding-bottom: 10px;
+        }
+        .question-points { font-size: 0.8em; color: var(--secondary); background: #ffe4e1; padding: 3px 10px; border-radius: 10px; }
+
+        /* Trạng thái chấm điểm */
+        .correct-block { border-color: var(--correct) !important; box-shadow: 0 0 15px rgba(76, 175, 80, 0.3); }
+        .incorrect-block { border-color: var(--incorrect) !important; animation: shake 0.5s; }
+        .status-icon { position: absolute; top: -15px; right: -15px; font-size: 30px; display: none; background: white; border-radius: 50%; width: 40px; height: 40px; text-align: center; line-height: 40px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .correct-block .status-icon { display: block; color: var(--correct); }
+        .incorrect-block .status-icon { display: block; color: var(--incorrect); }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            50% { transform: translateX(5px); }
+            75% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+
+        /* CÂU 1: KÉO THẢ */
+        .drag-container { display: flex; flex-direction: column; gap: 20px; }
+        .drag-items { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 20px; padding: 15px; background: #f0f8ff; border-radius: 10px; min-height: 70px;}
+        .draggable {
+            background: var(--accent); color: var(--primary); padding: 10px 20px; border-radius: 8px;
+            font-weight: bold; cursor: grab; user-select: none; box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+            transition: 0.2s;
+        }
+        .draggable:active { cursor: grabbing; transform: scale(0.95); }
+        .drop-zones { display: flex; flex-direction: column; gap: 10px; }
+        .drop-row { display: flex; align-items: center; justify-content: space-between; background: #fafafa; padding: 10px 15px; border-radius: 10px; border: 1px solid #ddd; }
+        .drop-q { font-size: 1.1em; }
+        .drop-zone {
+            min-width: 100px; min-height: 45px; border: 2px dashed var(--primary);
+            border-radius: 8px; display: flex; align-items: center; justify-content: center;
+            background: white; transition: 0.3s;
+        }
+        .drop-zone.over { background: #e0f7fa; border-color: var(--secondary); transform: scale(1.05); }
+
+        /* CÂU 2: NỐI */
+        .match-container { position: relative; display: flex; justify-content: space-between; padding: 20px 0; }
+        .match-column { display: flex; flex-direction: column; gap: 20px; z-index: 2; width: 45%; }
+        .match-item {
+            background: white; border: 2px solid var(--primary); padding: 15px; border-radius: 10px;
+            text-align: center; cursor: pointer; transition: 0.3s; user-select: none; font-weight: bold;
+        }
+        .match-item:hover { background: #f0f8ff; box-shadow: 0 4px 8px rgba(0,0,0,0.1); }
+        .match-item.selected { background: var(--accent); color: var(--primary); border-color: var(--accent); transform: scale(1.05); }
+        .match-item.matched { background: #e8f5e9; border-color: var(--correct); color: var(--correct); cursor: default; }
+        svg.match-lines { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+        line { stroke: var(--primary); stroke-width: 3; stroke-dasharray: 5,5; animation: dash 1s linear infinite; }
+        line.solid { stroke-dasharray: none; animation: none; stroke: var(--correct); }
+        @keyframes dash { to { stroke-dashoffset: -10; } }
+
+        /* CÂU 3: TRẮC NGHIỆM */
+        .mcq-q { margin-bottom: 15px; }
+        .mcq-text { font-weight: bold; margin-bottom: 10px; font-size: 1.1em; }
+        .mcq-options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .mcq-option {
+            background: #fff; border: 2px solid #eee; padding: 12px; border-radius: 10px;
+            cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 10px;
+        }
+        .mcq-option:hover { border-color: var(--accent); background: #fffde7; }
+        .mcq-option input[type="radio"] { width: 18px; height: 18px; accent-color: var(--secondary); cursor: pointer; }
+        .mcq-option.selected-opt { border-color: var(--secondary); background: #fff0f5; }
+
+        /* CÂU 4: ĐÚNG / SAI */
+        .tf-row { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #eee; }
+        .tf-row:last-child { border-bottom: none; }
+        .tf-statement { font-size: 1.1em; }
+        .tf-options { display: flex; gap: 10px; }
+        .tf-btn {
+            background: white; border: 2px solid #ddd; padding: 8px 20px; border-radius: 20px;
+            cursor: pointer; font-weight: bold; transition: 0.2s;
+        }
+        .tf-btn:hover { border-color: var(--primary); }
+        .tf-btn.active-true { background: var(--correct); color: white; border-color: var(--correct); }
+        .tf-btn.active-false { background: var(--incorrect); color: white; border-color: var(--incorrect); }
+
+        /* CÂU 5: ĐIỀN Ô TRỐNG */
+        .fill-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .fill-item { background: #f9f9f9; padding: 15px; border-radius: 10px; text-align: center; font-size: 1.2em; border: 1px solid #eee; }
+        .fill-item input {
+            width: 60px; padding: 5px; text-align: center; font-size: 1em; font-weight: bold;
+            border: 2px solid var(--primary); border-radius: 5px; color: var(--secondary); outline: none;
+        }
+        .fill-item input:focus { box-shadow: 0 0 8px var(--secondary); }
+
+        /* NÚT SUBMIT & MODAL */
+        .submit-area { text-align: center; margin: 40px 0; }
+        .submit-btn { font-size: 1.5em; padding: 15px 50px; border-radius: 40px; box-shadow: 0 10px 20px rgba(255, 20, 147, 0.3); }
+
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; z-index: 1000;
+        }
+        .modal { background: white; padding: 30px; border-radius: 15px; text-align: center; max-width: 400px; animation: popIn 0.3s; }
+        .modal h3 { color: var(--primary); margin-bottom: 20px; font-size: 1.4em; }
+        .modal-btns { display: flex; justify-content: center; gap: 15px; }
+        @keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+
+        /* MÀN HÌNH KẾT QUẢ */
+        #result-screen { display: none; padding: 40px 20px; text-align: center; }
+        .result-card {
+            background: white; max-width: 600px; margin: 0 auto; padding: 40px; border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15); position: relative; overflow: hidden; border-top: 10px solid var(--primary);
+        }
+        .score-circle {
+            width: 150px; height: 150px; border-radius: 50%; background: var(--accent); color: var(--primary);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 20px;
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.5); border: 5px solid white;
+        }
+        .score-circle .pts { font-size: 3em; font-weight: bold; line-height: 1; }
+        .result-details p { font-size: 1.1em; margin-bottom: 10px; }
+        .remark { font-size: 1.5em; font-weight: bold; color: var(--secondary); margin: 20px 0; }
+        .action-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 30px; }
+
+        /* VIEW ĐÁP ÁN */
+        .ans-btn { display: none; background: #e0e0e0; color: #333; font-size: 0.9em; padding: 5px 15px; border-radius: 15px; margin-top: 10px; border: none; cursor: pointer; transition: 0.2s; }
+        .ans-btn:hover { background: #ccc; }
+        .ans-box { display: none; background: #fff9c4; padding: 15px; border-radius: 10px; margin-top: 15px; border-left: 4px solid var(--accent); font-size: 0.95em; animation: fadeIn 0.3s; }
+        .text-green { color: var(--correct); font-weight: bold; }
+        .text-red { color: var(--incorrect); font-weight: bold; text-decoration: line-through; margin-right: 10px; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* CONFETTI CANVAS */
+        #confetti-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 9999; }
+
+        /* TIỆN ÍCH */
+        .icon-btn { background: none; border: none; font-size: 1.5em; cursor: pointer; color: white; transition: 0.2s; }
+        .icon-btn:hover { transform: scale(1.2); color: var(--accent); }
+
+        /* RESPONSIVE & IN ẤN */
+        @media (max-width: 768px) {
+            .match-container { flex-direction: column; gap: 30px; }
+            .match-column { width: 100%; }
+            svg.match-lines { display: none; /* Khó vẽ SVG trên mobile cột dọc, dùng màu sắc kết hợp */ }
+            .mcq-options { grid-template-columns: 1fr; }
+            .student-info-bar span { display: none; }
+        }
+        
+        @media print {
+            header, .submit-area, .action-btns, .ans-btn { display: none !important; }
+            body, .container { background: white; box-shadow: none; color: black; }
+            .question-block { page-break-inside: avoid; border: 1px solid #ccc !important; box-shadow: none; }
+            #result-screen { display: block; }
+            .result-card { box-shadow: none; border: 1px solid #000; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- MÀN HÌNH BẮT ĐẦU -->
+    <div id="start-screen">
+        <div class="start-box">
+            <h1>PHIẾU HỌC TẬP TƯƠNG TÁC</h1>
+            <h2>Toán 6 - Bài 6: Lũy thừa với số mũ tự nhiên</h2>
+            <div class="input-group">
+                <label for="student-name">Họ và tên (Bắt buộc)</label>
+                <input type="text" id="student-name" placeholder="Nhập họ và tên của em..." required>
+            </div>
+            <div class="input-group">
+                <label for="student-class">Lớp (Bắt buộc)</label>
+                <input type="text" id="student-class" placeholder="Ví dụ: 6A1" required>
+            </div>
+            <button class="btn" id="btn-start" disabled>BẮT ĐẦU LÀM BÀI 🚀</button>
+        </div>
+    </div>
+
+    <!-- KHUNG LÀM BÀI CHÍNH -->
+    <div class="container" id="main-container" style="display: none;">
+        <header>
+            <div class="student-info-bar">
+                👤 <span id="display-name"></span>
+                🏫 <span id="display-class"></span>
+            </div>
+            <div class="controls">
+                <button class="icon-btn" id="btn-sound" title="Bật/Tắt âm thanh">🔊</button>
+                <div class="timer">⏱ <span id="time-display">15:00</span></div>
+            </div>
+        </header>
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <div id="quiz-content">
+            <!-- Câu 1: Kéo thả -->
+            <div class="question-block" id="block-q1">
+                <div class="status-icon"></div>
+                <div class="question-title">
+                    <span>Câu 1: Viết các tích sau dưới dạng lũy thừa. (Kéo và thả)</span>
+                    <span class="question-points">2 điểm</span>
+                </div>
+                <div class="drag-container">
+                    <div class="drag-items" id="q1-draggables">
+                        <!-- Gen bằng JS -->
+                    </div>
+                    <div class="drop-zones" id="q1-dropzones">
+                        <!-- Gen bằng JS -->
+                    </div>
+                </div>
+                <button class="ans-btn" onclick="toggleAns('ans-q1')">👁 Xem đáp án</button>
+                <div class="ans-box" id="ans-q1"></div>
+            </div>
+
+            <!-- Câu 2: Nối -->
+            <div class="question-block" id="block-q2">
+                <div class="status-icon"></div>
+                <div class="question-title">
+                    <span>Câu 2: Nối lũy thừa (cột trái) với thông tin đúng (cột phải).</span>
+                    <span class="question-points">2 điểm</span>
+                </div>
+                <div class="match-container" id="match-area">
+                    <svg class="match-lines" id="match-svg"></svg>
+                    <div class="match-column" id="match-left"></div>
+                    <div class="match-column" id="match-right"></div>
+                </div>
+                <button class="ans-btn" onclick="toggleAns('ans-q2')">👁 Xem đáp án</button>
+                <div class="ans-box" id="ans-q2"></div>
+            </div>
+
+            <!-- Câu 3: Trắc nghiệm -->
+            <div class="question-block" id="block-q3">
+                <div class="status-icon"></div>
+                <div class="question-title">
+                    <span>Câu 3: Chọn đáp án đúng.</span>
+                    <span class="question-points">2 điểm</span>
+                </div>
+                <div id="mcq-container">
+                    <!-- Gen bằng JS -->
+                </div>
+                <button class="ans-btn" onclick="toggleAns('ans-q3')">👁 Xem đáp án</button>
+                <div class="ans-box" id="ans-q3"></div>
+            </div>
+
+            <!-- Câu 4: Đúng Sai -->
+            <div class="question-block" id="block-q4">
+                <div class="status-icon"></div>
+                <div class="question-title">
+                    <span>Câu 4: Các phát biểu sau là Đúng hay Sai?</span>
+                    <span class="question-points">2 điểm</span>
+                </div>
+                <div id="tf-container">
+                    <!-- Gen bằng JS -->
+                </div>
+                <button class="ans-btn" onclick="toggleAns('ans-q4')">👁 Xem đáp án</button>
+                <div class="ans-box" id="ans-q4"></div>
+            </div>
+
+            <!-- Câu 5: Điền ô trống -->
+            <div class="question-block" id="block-q5">
+                <div class="status-icon"></div>
+                <div class="question-title">
+                    <span>Câu 5: Điền số thích hợp vào ô trống.</span>
+                    <span class="question-points">2 điểm</span>
+                </div>
+                <div class="fill-grid" id="fill-container">
+                    <!-- Gen bằng JS -->
+                </div>
+                <button class="ans-btn" onclick="toggleAns('ans-q5')">👁 Xem đáp án</button>
+                <div class="ans-box" id="ans-q5"></div>
+            </div>
+
+            <!-- Nút Nộp Bài -->
+            <div class="submit-area">
+                <button class="btn submit-btn" id="btn-submit">NỘP BÀI 📝</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Xác Nhận -->
+    <div class="modal-overlay" id="confirm-modal">
+        <div class="modal">
+            <h3>Xác nhận nộp bài</h3>
+            <p style="margin-bottom: 20px;">Em có chắc chắn muốn nộp bài không? Hãy kiểm tra kỹ lại trước khi nộp nhé!</p>
+            <div class="modal-btns">
+                <button class="btn btn-primary" id="btn-cancel-submit">Không</button>
+                <button class="btn" id="btn-confirm-submit">Có, nộp bài</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MÀN HÌNH KẾT QUẢ -->
+    <div class="container" id="result-screen">
+        <div class="result-card">
+            <h1 style="color: var(--primary);">KẾT QUẢ BÀI LÀM</h1>
+            <div class="score-circle">
+                <div class="pts" id="final-score">0</div>
+                <div>Điểm</div>
+            </div>
+            <div class="remark" id="final-remark">⭐ Xuất sắc!</div>
+            
+            <div class="result-details" style="text-align: left; background: #f9f9f9; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                <p>👤 <b>Họ tên:</b> <span id="res-name"></span></p>
+                <p>🏫 <b>Lớp:</b> <span id="res-class"></span></p>
+                <p>⏱ <b>Thời gian làm bài:</b> <span id="res-time"></span></p>
+                <p>📅 <b>Thời điểm nộp:</b> <span id="res-date"></span></p>
+                <p>✅ <b>Số câu đúng hoàn toàn:</b> <span id="res-perfect">0/5</span></p>
+            </div>
+
+            <div class="action-btns">
+                <button class="btn btn-accent" id="btn-view-ans">👁 Xem đáp án</button>
+                <button class="btn btn-primary" onclick="window.print()">📄 In PDF</button>
+                <button class="btn" onclick="location.reload()">🔄 Làm lại từ đầu</button>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- KỊCH BẢN JAVASCRIPT -->
+    <script>
+        // --- CẤU TRÚC DỮ LIỆU ---
+        const DURATION = 15 * 60; // 15 phút
+        const TOTAL_POINTS = 10;
+        let soundEnabled = true;
+        let isSubmitted = false;
+        let timerInterval;
+        let timeRemaining = DURATION;
+        let student = { name: '', className: '' };
+
+        // Data gốc (Sẽ được clone và shuffle khi làm bài)
+        const quizData = {
+            q1: {
+                id: 'q1', type: 'dragdrop', points: 2,
+                items: [
+                    { q: '9 &times; 9 &times; 9 &times; 9 &times; 9', a: '9<sup>5</sup>' },
+                    { q: '10 &times; 10 &times; 10 &times; 10', a: '10<sup>4</sup>' },
+                    { q: '5 &times; 5 &times; 5 &times; 5 &times; 5', a: '5<sup>5</sup>' },
+                    { q: 'a &times; a &times; a &times; a &times; a &times; a', a: 'a<sup>6</sup>' }
+                ]
+            },
+            q2: {
+                id: 'q2', type: 'match', points: 2,
+                pairs: [
+                    { l: '4<sup>3</sup>', r: 'Cơ số 4 &ndash; Số mũ 3 &ndash; Giá trị 64' },
+                    { l: '3<sup>5</sup>', r: 'Cơ số 3 &ndash; Số mũ 5 &ndash; Giá trị 243' },
+                    { l: '2<sup>7</sup>', r: 'Cơ số 2 &ndash; Số mũ 7 &ndash; Giá trị 128' },
+                    { l: '5<sup>2</sup>', r: 'Cơ số 5 &ndash; Số mũ 2 &ndash; Giá trị 25' }
+                ]
+            },
+            q3: {
+                id: 'q3', type: 'mcq', points: 2,
+                questions: [
+                    { q: 'Giá trị của 2<sup>10</sup> là', opts: ['512', '1024', '2048', '1000'], a: '1024' },
+                    { q: 'Giá trị của 5<sup>4</sup> là', opts: ['125', '625', '25', '1024'], a: '625' },
+                    { q: 'Giá trị của 3<sup>3</sup> là', opts: ['6', '9', '27', '81'], a: '27' },
+                    { q: 'Giá trị của 10<sup>2</sup> là', opts: ['10', '20', '100', '1000'], a: '100' }
+                ]
+            },
+            q4: {
+                id: 'q4', type: 'tf', points: 2,
+                items: [
+                    { q: '2<sup>10</sup> = 1024', a: true },
+                    { q: '2<sup>9</sup> = 512', a: true },
+                    { q: '5<sup>4</sup> = 625', a: true },
+                    { q: '10<sup>3</sup> = 100', a: false },
+                    { q: 'a<sup>5</sup> = a + a + a + a + a', a: false }
+                ]
+            },
+            q5: {
+                id: 'q5', type: 'fill', points: 2,
+                items: [
+                    { q: '2<sup>[?]</sup> = 32', a: '5' },
+                    { q: '3<sup>[?]</sup> = 81', a: '4' },
+                    { q: '5<sup>2</sup> = [?]', a: '25' },
+                    { q: '10<sup>3</sup> = [?]', a: '1000' },
+                    { q: '2<sup>7</sup> = [?]', a: '128' },
+                    { q: '[?]<sup>3</sup> = 64', a: '4' }
+                ]
+            }
+        };
+
+        // Trạng thái bài làm của người dùng
+        let userState = {
+            q1: {}, q2: {}, q3: {}, q4: {}, q5: {}
+        };
+
+        // --- TIỆN ÍCH ---
+        // Thuật toán xáo trộn Fisher-Yates
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        // Tạo chuỗi HTML ngẫu nhiên an toàn
+        function generateId() { return Math.random().toString(36).substr(2, 9); }
+
+        // --- ÂM THANH (Web Audio API - Offline) ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playSound(type) {
+            if (!soundEnabled) return;
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            
+            if (type === 'correct' || type === 'success') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+                osc.frequency.exponentialRampToValueAtTime(1046.50, audioCtx.currentTime + 0.1); // C6
+                gain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(80, audioCtx.currentTime + 0.2);
+                gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+            }
+            osc.start(); osc.stop(audioCtx.currentTime + 0.3);
+        }
+
+        // Âm thanh bật/tắt
+        document.getElementById('btn-sound').addEventListener('click', function() {
+            soundEnabled = !soundEnabled;
+            this.innerHTML = soundEnabled ? '🔊' : '🔇';
+        });
+
+        // --- KHỞI TẠO & RENDER UI ---
+        const nameInput = document.getElementById('student-name');
+        const classInput = document.getElementById('student-class');
+        const btnStart = document.getElementById('btn-start');
+
+        nameInput.addEventListener('input', checkStartForm);
+        classInput.addEventListener('input', checkStartForm);
+
+        function checkStartForm() {
+            btnStart.disabled = !(nameInput.value.trim() && classInput.value.trim());
+        }
+
+        btnStart.addEventListener('click', () => {
+            student.name = nameInput.value.trim();
+            student.className = classInput.value.trim();
+            document.getElementById('display-name').innerText = student.name;
+            document.getElementById('display-class').innerText = student.className;
+            
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('main-container').style.display = 'block';
+            document.getElementById('quiz-content').style.display = 'block';
+            
+            // Xóa Local Storage cũ khi làm bài mới
+            localStorage.removeItem('math6QuizState');
+            
+            if(audioCtx.state === 'suspended') audioCtx.resume();
+            
+            renderQuiz();
+            startTimer();
+        });
+
+        function renderQuiz() {
+            renderQ1();
+            renderQ2();
+            renderQ3();
+            renderQ4();
+            renderQ5();
+            updateProgress();
+        }
+
+        function updateProgress() {
+            // Đếm số mục đã trả lời / tổng số mục
+            let answered = 0; let total = 0;
+            // Q1
+            total += 4; answered += Object.keys(userState.q1).length;
+            // Q2
+            total += 4; answered += Object.keys(userState.q2).length;
+            // Q3
+            total += 4; answered += Object.keys(userState.q3).length;
+            // Q4
+            total += 5; answered += Object.keys(userState.q4).length;
+            // Q5
+            total += 6; 
+            for(let key in userState.q5) { if(userState.q5[key] !== '') answered++; }
+
+            const percent = (answered / total) * 100;
+            document.getElementById('progress-bar').style.width = percent + '%';
+        }
+
+        // --- RENDER CÂU 1 (Kéo thả) ---
+        let q1DraggedItem = null;
+        function renderQ1() {
+            const dragContainer = document.getElementById('q1-draggables');
+            const dropContainer = document.getElementById('q1-dropzones');
+            dragContainer.innerHTML = ''; dropContainer.innerHTML = '';
+            
+            let items = shuffle([...quizData.q1.items]);
+            let answers = shuffle([...quizData.q1.items]);
+
+            // Sinh thẻ kéo (Đáp án)
+            answers.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'draggable'; el.draggable = true;
+                el.innerHTML = item.a; el.dataset.val = item.a;
+                
+                // Drag events
+                el.addEventListener('dragstart', (e) => {
+                    q1DraggedItem = el;
+                    setTimeout(() => el.style.opacity = '0.5', 0);
+                });
+                el.addEventListener('dragend', () => {
+                    q1DraggedItem = null; el.style.opacity = '1';
+                });
+                
+                // Hỗ trợ Touch/Click thay thế cho Mobile
+                el.addEventListener('click', () => {
+                    document.querySelectorAll('.draggable').forEach(d => d.style.border = 'none');
+                    el.style.border = '2px solid red';
+                    q1DraggedItem = el;
+                });
+                
+                dragContainer.appendChild(el);
+            });
+
+            // Sinh ô thả (Câu hỏi)
+            items.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = 'drop-row';
+                row.innerHTML = `<div class="drop-q">${item.q} &nbsp; &rarr; </div>`;
+                
+                const dropZone = document.createElement('div');
+                dropZone.className = 'drop-zone'; dropZone.dataset.idx = index; dropZone.dataset.correct = item.a;
+                
+                dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('over'); });
+                dropZone.addEventListener('dragleave', () => dropZone.classList.remove('over'));
+                dropZone.addEventListener('drop', (e) => {
+                    e.preventDefault(); dropZone.classList.remove('over');
+                    if (q1DraggedItem) handleQ1Drop(dropZone, q1DraggedItem, index);
+                });
+                
+                // Hỗ trợ Click cho Mobile
+                dropZone.addEventListener('click', () => {
+                    if (q1DraggedItem) handleQ1Drop(dropZone, q1DraggedItem, index);
+                });
+
+                row.appendChild(dropZone);
+                dropContainer.appendChild(row);
+            });
+        }
+        
+        function handleQ1Drop(dropZone, itemEl, index) {
+            if(isSubmitted) return;
+            // Trả phần tử cũ về kho nếu có
+            if (dropZone.hasChildNodes()) {
+                document.getElementById('q1-draggables').appendChild(dropZone.firstChild);
+            }
+            itemEl.style.border = 'none';
+            dropZone.appendChild(itemEl);
+            userState.q1[index] = itemEl.dataset.val;
+            updateProgress();
+            playSound('correct'); // Âm thanh tương tác nhẹ
+        }
+
+        // --- RENDER CÂU 2 (Nối) ---
+        let matchSelectedLeft = null;
+        let matchLines = []; // {lId, rId, lineEl}
+        
+        function renderQ2() {
+            const leftCol = document.getElementById('match-left');
+            const rightCol = document.getElementById('match-right');
+            const svg = document.getElementById('match-svg');
+            leftCol.innerHTML = ''; rightCol.innerHTML = ''; svg.innerHTML = '';
+            userState.q2 = {}; matchLines = [];
+
+            let leftItems = shuffle(quizData.q2.pairs.map((p, i) => ({ id: `l_${i}`, text: p.l, pairId: i })));
+            let rightItems = shuffle(quizData.q2.pairs.map((p, i) => ({ id: `r_${i}`, text: p.r, pairId: i })));
+
+            leftItems.forEach(item => {
+                let el = document.createElement('div'); el.className = 'match-item'; el.id = item.id;
+                el.innerHTML = item.text; el.dataset.pairId = item.pairId;
+                el.addEventListener('click', () => handleMatchClick(el, 'left'));
+                leftCol.appendChild(el);
+            });
+
+            rightItems.forEach(item => {
+                let el = document.createElement('div'); el.className = 'match-item'; el.id = item.id;
+                el.innerHTML = item.text; el.dataset.pairId = item.pairId;
+                el.addEventListener('click', () => handleMatchClick(el, 'right'));
+                rightCol.appendChild(el);
+            });
+            
+            window.addEventListener('resize', drawAllLines);
+        }
+
+        function handleMatchClick(el, side) {
+            if(isSubmitted) return;
+            if (el.classList.contains('matched')) return; // Đã nối thì bỏ qua
+
+            if (side === 'left') {
+                // Đổi chọn trái
+                if(matchSelectedLeft) matchSelectedLeft.classList.remove('selected');
+                matchSelectedLeft = el;
+                el.classList.add('selected');
+            } else if (side === 'right' && matchSelectedLeft) {
+                // Thực hiện nối
+                const leftId = matchSelectedLeft.id; const rightId = el.id;
+                
+                // Xóa đường nối cũ nếu node trái hoặc phải đã từng được nối
+                matchLines = matchLines.filter(m => {
+                    if (m.lId === leftId || m.rId === rightId) {
+                        m.lineEl.remove();
+                        document.getElementById(m.lId).classList.remove('matched');
+                        document.getElementById(m.rId).classList.remove('matched');
+                        delete userState.q2[m.lId];
+                        return false;
+                    }
+                    return true;
+                });
+
+                // Tạo đường nối mới
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                document.getElementById('match-svg').appendChild(line);
+                
+                matchLines.push({ lId: leftId, rId: rightId, lineEl: line });
+                matchSelectedLeft.classList.remove('selected');
+                matchSelectedLeft.classList.add('matched');
+                el.classList.add('matched');
+                
+                userState.q2[leftId] = rightId; // Lưu trạng thái: id_trái -> id_phải
+                
+                matchSelectedLeft = null;
+                drawAllLines();
+                updateProgress();
+                playSound('correct');
+            }
+        }
+
+        function drawAllLines() {
+            const svg = document.getElementById('match-svg');
+            const svgRect = svg.getBoundingClientRect();
+            
+            matchLines.forEach(m => {
+                const el1 = document.getElementById(m.lId);
+                const el2 = document.getElementById(m.rId);
+                if(!el1 || !el2) return;
+                
+                const rect1 = el1.getBoundingClientRect();
+                const rect2 = el2.getBoundingClientRect();
+                
+                // Vẽ từ điểm giữa cạnh phải của Left đến điểm giữa cạnh trái của Right
+                const x1 = rect1.right - svgRect.left;
+                const y1 = rect1.top + rect1.height/2 - svgRect.top;
+                const x2 = rect2.left - svgRect.left;
+                const y2 = rect2.top + rect2.height/2 - svgRect.top;
+                
+                m.lineEl.setAttribute('x1', x1);
+                m.lineEl.setAttribute('y1', y1);
+                m.lineEl.setAttribute('x2', x2);
+                m.lineEl.setAttribute('y2', y2);
+            });
+        }
+
+        // --- RENDER CÂU 3 (Trắc nghiệm) ---
+        function renderQ3() {
+            const container = document.getElementById('mcq-container');
+            container.innerHTML = '';
+            
+            let questions = shuffle([...quizData.q3.questions]);
+            
+            questions.forEach((q, qIndex) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'mcq-q';
+                qDiv.dataset.correct = q.a;
+                qDiv.innerHTML = `<div class="mcq-text">${qIndex + 1}. ${q.q}</div>`;
+                
+                const optsDiv = document.createElement('div');
+                optsDiv.className = 'mcq-options';
+                
+                let opts = shuffle([...q.opts]);
+                opts.forEach((opt, optIndex) => {
+                    const optId = `mcq_${qIndex}_${optIndex}`;
+                    const label = document.createElement('label');
+                    label.className = 'mcq-option';
+                    label.innerHTML = `
+                        <input type="radio" name="mcq_${qIndex}" value="${opt}">
+                        <span>${opt}</span>
+                    `;
+                    
+                    label.querySelector('input').addEventListener('change', function() {
+                        if(isSubmitted) return;
+                        // Xóa class selected của các option khác cùng câu
+                        optsDiv.querySelectorAll('.mcq-option').forEach(l => l.classList.remove('selected-opt'));
+                        label.classList.add('selected-opt');
+                        userState.q3[qIndex] = { selected: this.value, correct: q.a, qText: q.q };
+                        updateProgress();
+                    });
+                    
+                    optsDiv.appendChild(label);
+                });
+                
+                qDiv.appendChild(optsDiv);
+                container.appendChild(qDiv);
+            });
+        }
+
+        // --- RENDER CÂU 4 (Đúng/Sai) ---
+        function renderQ4() {
+            const container = document.getElementById('tf-container');
+            container.innerHTML = '';
+            
+            let items = shuffle([...quizData.q4.items]);
+            
+            items.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = 'tf-row';
+                row.dataset.correct = item.a;
+                row.dataset.qtext = item.q;
+                row.innerHTML = `<div class="tf-statement">${item.q}</div>`;
+                
+                const opts = document.createElement('div');
+                opts.className = 'tf-options';
+                
+                const btnTrue = document.createElement('button');
+                btnTrue.className = 'tf-btn'; btnTrue.innerText = 'Đúng';
+                
+                const btnFalse = document.createElement('button');
+                btnFalse.className = 'tf-btn'; btnFalse.innerText = 'Sai';
+                
+                btnTrue.addEventListener('click', () => {
+                    if(isSubmitted) return;
+                    btnTrue.classList.add('active-true'); btnFalse.classList.remove('active-false');
+                    userState.q4[index] = { ans: true, correct: item.a, q: item.q };
+                    updateProgress();
+                });
+                
+                btnFalse.addEventListener('click', () => {
+                    if(isSubmitted) return;
+                    btnFalse.classList.add('active-false'); btnTrue.classList.remove('active-true');
+                    userState.q4[index] = { ans: false, correct: item.a, q: item.q };
+                    updateProgress();
+                });
+                
+                opts.appendChild(btnTrue); opts.appendChild(btnFalse);
+                row.appendChild(opts);
+                container.appendChild(row);
+            });
+        }
+
+        // --- RENDER CÂU 5 (Điền ô trống) ---
+        function renderQ5() {
+            const container = document.getElementById('fill-container');
+            container.innerHTML = '';
+            
+            let items = shuffle([...quizData.q5.items]);
+            
+            items.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'fill-item';
+                // Thay thế [?] bằng ô input
+                const htmlStr = item.q.replace('[?]', `<input type="number" data-idx="${index}" min="0">`);
+                div.innerHTML = htmlStr;
+                
+                // Lưu đáp án đúng vào dataset để lúc chấm dễ xử lý
+                setTimeout(() => {
+                    const input = div.querySelector('input');
+                    input.dataset.correct = item.a;
+                    input.addEventListener('input', function() {
+                        if(isSubmitted) return;
+                        userState.q5[index] = { val: this.value.trim(), correct: item.a, q: item.q };
+                        updateProgress();
+                    });
+                }, 0);
+                
+                container.appendChild(div);
+            });
+        }
+
+        // --- TIMER ---
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeRemaining--;
+                let m = Math.floor(timeRemaining / 60).toString().padStart(2, '0');
+                let s = (timeRemaining % 60).toString().padStart(2, '0');
+                document.getElementById('time-display').innerText = `${m}:${s}`;
+                
+                if (timeRemaining <= 60) {
+                    document.getElementById('time-display').style.color = 'var(--incorrect)';
+                    document.getElementById('time-display').classList.add('shake');
+                }
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    autoSubmit();
+                }
+            }, 1000);
+        }
+
+        // --- SUBMIT LOGIC ---
+        document.getElementById('btn-submit').addEventListener('click', () => {
+            document.getElementById('confirm-modal').style.display = 'flex';
+        });
+        document.getElementById('btn-cancel-submit').addEventListener('click', () => {
+            document.getElementById('confirm-modal').style.display = 'none';
+        });
+        document.getElementById('btn-confirm-submit').addEventListener('click', () => {
+            document.getElementById('confirm-modal').style.display = 'none';
+            gradeQuiz();
+        });
+
+        function autoSubmit() {
+            document.getElementById('confirm-modal').style.display = 'none';
+            alert('Hết giờ! Hệ thống tự động nộp bài.');
+            gradeQuiz();
+        }
+
+        function gradeQuiz() {
+            if (isSubmitted) return;
+            isSubmitted = true;
+            clearInterval(timerInterval);
+            document.getElementById('btn-submit').style.display = 'none';
+            
+            // Khóa toàn bộ input
+            document.querySelectorAll('input, button, .draggable, .drop-zone, .match-item').forEach(el => {
+                el.style.pointerEvents = 'none';
+                if(el.tagName === 'INPUT') el.disabled = true;
+            });
+
+            let totalScore = 0;
+            let perfectCount = 0;
+
+            // Chấm Câu 1 (Kéo thả) - 4 ý, mỗi ý 0.5 đ
+            let q1Pts = 0;
+            let q1AnsHtml = '<p><b>Đáp án đúng:</b></p>';
+            const q1Drops = document.querySelectorAll('.drop-zone');
+            q1Drops.forEach((drop, i) => {
+                const correctVal = drop.dataset.correct;
+                const userVal = drop.hasChildNodes() ? drop.firstChild.dataset.val : null;
+                q1AnsHtml += `<p>${quizData.q1.items.find(x => x.a === correctVal).q} &rarr; <b>${correctVal}</b></p>`;
+                if (userVal === correctVal) { q1Pts += 0.5; drop.style.borderColor = 'var(--correct)'; drop.style.backgroundColor = '#e8f5e9'; }
+                else if (drop.hasChildNodes()) { drop.style.borderColor = 'var(--incorrect)'; drop.style.backgroundColor = '#ffebee'; }
+            });
+            totalScore += q1Pts;
+            setBlockStatus('block-q1', q1Pts, 2);
+            if(q1Pts === 2) perfectCount++;
+            document.getElementById('ans-q1').innerHTML = q1AnsHtml;
+
+            // Chấm Câu 2 (Nối) - 4 ý, mỗi ý 0.5 đ
+            let q2Pts = 0;
+            let q2AnsHtml = '<p><b>Đáp án đúng:</b></p>';
+            quizData.q2.pairs.forEach(p => q2AnsHtml += `<p>${p.l} &harr; ${p.r}</p>`);
+            
+            matchLines.forEach(m => {
+                const leftEl = document.getElementById(m.lId);
+                const rightEl = document.getElementById(m.rId);
+                if (leftEl.dataset.pairId === rightEl.dataset.pairId) {
+                    q2Pts += 0.5;
+                    m.lineEl.classList.add('solid');
+                } else {
+                    m.lineEl.style.stroke = 'var(--incorrect)';
+                    leftEl.style.borderColor = 'var(--incorrect)'; leftEl.style.color = 'var(--incorrect)';
+                    rightEl.style.borderColor = 'var(--incorrect)'; rightEl.style.color = 'var(--incorrect)';
+                }
+            });
+            totalScore += q2Pts;
+            setBlockStatus('block-q2', q2Pts, 2);
+            if(q2Pts === 2) perfectCount++;
+            document.getElementById('ans-q2').innerHTML = q2AnsHtml;
+
+            // Chấm Câu 3 (Trắc nghiệm) - 4 ý, mỗi ý 0.5 đ
+            let q3Pts = 0;
+            let q3AnsHtml = '';
+            const q3Nodes = document.querySelectorAll('.mcq-q');
+            q3Nodes.forEach((node, idx) => {
+                const correctAns = node.dataset.correct;
+                const labels = node.querySelectorAll('.mcq-option');
+                let isCorrect = false;
+                
+                labels.forEach(lbl => {
+                    const input = lbl.querySelector('input');
+                    const isCorrectOpt = (input.value === correctAns);
+                    
+                    if(isCorrectOpt) {
+                        lbl.style.border = '2px solid var(--correct)';
+                        lbl.style.background = '#e8f5e9';
+                    }
+                    if(input.checked && isCorrectOpt) { isCorrect = true; }
+                    if(input.checked && !isCorrectOpt) {
+                        lbl.style.border = '2px solid var(--incorrect)';
+                        lbl.style.background = '#ffebee';
+                    }
+                });
+                if(isCorrect) q3Pts += 0.5;
+            });
+            // Gen clean html answers because DOM shuffle
+            quizData.q3.questions.forEach(q => {
+                q3AnsHtml += `<p>${q.q}: <span class="text-green">${q.a}</span></p>`;
+            });
+            
+            totalScore += q3Pts;
+            setBlockStatus('block-q3', q3Pts, 2);
+            if(q3Pts === 2) perfectCount++;
+            document.getElementById('ans-q3').innerHTML = q3AnsHtml;
+
+            // Chấm Câu 4 (Đúng/Sai) - 5 ý, mỗi ý 0.4 đ
+            let q4Pts = 0;
+            let q4AnsHtml = '';
+            const q4Rows = document.querySelectorAll('.tf-row');
+            q4Rows.forEach((row, idx) => {
+                const state = userState.q4[idx];
+                const correctAns = row.dataset.correct === 'true';
+                const qText = row.dataset.qtext;
+                
+                if (state && state.ans === correctAns) {
+                    q4Pts += 0.4;
+                    row.style.background = '#e8f5e9';
+                } else if (state) {
+                    row.style.background = '#ffebee';
+                } else {
+                    row.style.background = '#fff3e0'; // Không làm
+                }
+                q4AnsHtml += `<p>${qText} &rarr; <span class="text-green">${correctAns ? 'Đúng' : 'Sai'}</span></p>`;
+            });
+            totalScore += q4Pts;
+            setBlockStatus('block-q4', q4Pts, 2);
+            if(Math.abs(q4Pts - 2) < 0.01) perfectCount++; // Float precision
+            document.getElementById('ans-q4').innerHTML = q4AnsHtml;
+
+            // Chấm Câu 5 (Điền ô trống) - 6 ý, mỗi ý ~0.33 đ -> Tính tổng rồi làm tròn
+            let q5CorrectCount = 0;
+            let q5AnsHtml = '';
+            const fillInputs = document.querySelectorAll('.fill-item input');
+            fillInputs.forEach(input => {
+                const correct = input.dataset.correct;
+                const userVal = input.value.trim();
+                
+                // Tạo câu trả lời chi tiết
+                let fullQ = input.parentElement.innerHTML; 
+                // Thay thế input HTML thành text
+                
+                if (userVal === correct) {
+                    q5CorrectCount++;
+                    input.style.borderColor = 'var(--correct)'; input.style.background = '#e8f5e9';
+                } else {
+                    if(userVal !== '') { input.style.borderColor = 'var(--incorrect)'; input.style.background = '#ffebee'; }
+                }
+            });
+            
+            quizData.q5.items.forEach(i => {
+                q5AnsHtml += `<p>${i.q.replace('[?]', `<b class="text-green">${i.a}</b>`)}</p>`;
+            });
+
+            let q5Pts = (q5CorrectCount / 6) * 2;
+            totalScore += q5Pts;
+            setBlockStatus('block-q5', q5Pts, 2);
+            if(q5CorrectCount === 6) perfectCount++;
+            document.getElementById('ans-q5').innerHTML = q5AnsHtml;
+
+            // TỔNG KẾT
+            totalScore = Math.round(totalScore * 10) / 10; // 1 chữ số thập phân
+            showResults(totalScore, perfectCount);
+        }
+
+        function setBlockStatus(blockId, ptsGot, ptsTotal) {
+            const block = document.getElementById(blockId);
+            const icon = block.querySelector('.status-icon');
+            // Float precision fix
+            if (Math.abs(ptsGot - ptsTotal) < 0.01) {
+                block.classList.add('correct-block');
+                icon.innerHTML = '✔';
+            } else {
+                block.classList.add('incorrect-block');
+                icon.innerHTML = '✘';
+            }
+            // Hiện nút Xem đáp án
+            document.querySelector(`#${blockId} .ans-btn`).style.display = 'inline-block';
+        }
+
+        function showResults(score, perfectCount) {
+            document.getElementById('quiz-content').style.display = 'none';
+            document.getElementById('result-screen').style.display = 'block';
+            window.scrollTo(0, 0);
+
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('res-name').innerText = student.name;
+            document.getElementById('res-class').innerText = student.className;
+            
+            const timeUsed = DURATION - timeRemaining;
+            let m = Math.floor(timeUsed / 60); let s = timeUsed % 60;
+            const timeString = `${m} phút ${s} giây`;
+            document.getElementById('res-time').innerText = timeString;
+            
+            const now = new Date();
+            document.getElementById('res-date').innerText = now.toLocaleString('vi-VN');
+            document.getElementById('res-perfect').innerText = `${perfectCount}/5`;
+
+            let remark = '';
+            if (score >= 9) { remark = '⭐ Xuất sắc! Pháo hoa cho em!'; playSound('success'); startConfetti(); }
+            else if (score >= 7) { remark = '👏 Tốt! Chúc mừng em!'; playSound('success'); }
+            else if (score >= 5) { remark = '📘 Khá! Em cần luyện tập thêm nhé!'; playSound('correct'); }
+            else { remark = '📖 Cố gắng lên! Hãy xem lại bài giảng nhé.'; playSound('wrong'); }
+            
+            document.getElementById('final-remark').innerText = remark;
+
+            // --- GỬI ĐIỂM LÊN GOOGLE SHEETS ---
+            // BẠN PHẢI THAY LINK Ở DƯỚI BẰNG LINK WEB APP CỦA BẠN (Xem Hướng Dẫn)
+            const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyNOZjU7OBHg8eAVuOWTmeEol0c1aWyxiO9wJFA8HRq7ZW5M9O5esFBPo9cpjDC-SId/exec"; 
+            
+            // Đổi text nút bấm để học sinh biết đang gửi
+            document.getElementById('final-remark').innerText += " (Đang lưu điểm...)";
+
+            if (GOOGLE_SCRIPT_URL !== "") {
+                const submitData = {
+                    name: student.name,
+                    className: student.className,
+                    score: score,
+                    perfectCount: perfectCount,
+                    timeUsed: timeString
+                };
+
+                // Sử dụng text/plain để vượt qua bảo mật CORS của trình duyệt
+                fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8',
+                    },
+                    body: JSON.stringify(submitData)
+                }).then(() => {
+                     document.getElementById('final-remark').innerText = remark + " (Đã lưu điểm thành công!)";
+                }).catch(error => {
+                    // Google Apps Script thường chặn đọc phản hồi (CORS) nhưng dữ liệu VẪN VÀO Sheet
+                    console.log('Lưu ý: Có báo lỗi CORS nhưng điểm thường đã được gửi thành công.', error);
+                    document.getElementById('final-remark').innerText = remark + " (Đã gửi thông tin điểm lên hệ thống!)";
+                });
+            }
+        }
+
+        // --- XEM ĐÁP ÁN LOGIC ---
+        function toggleAns(ansId) {
+            const box = document.getElementById(ansId);
+            box.style.display = box.style.display === 'block' ? 'none' : 'block';
+        }
+
+        document.getElementById('btn-view-ans').addEventListener('click', () => {
+            document.getElementById('result-screen').style.display = 'none';
+            document.getElementById('quiz-content').style.display = 'block';
+            
+            // Tự động mở tất cả box đáp án
+            document.querySelectorAll('.ans-box').forEach(box => box.style.display = 'block');
+            document.querySelectorAll('.ans-btn').forEach(btn => btn.innerText = 'Đóng đáp án');
+        });
+
+        // --- HIỆU ỨNG CONFETTI (Pháo hoa offline) ---
+        function startConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            
+            const particles = [];
+            const colors = ['#FF1493', '#FFD700', '#003366', '#4CAF50', '#00BCD4'];
+            
+            for(let i=0; i<150; i++) {
+                particles.push({
+                    x: canvas.width / 2, y: canvas.height / 2 + 100, // Bắn từ giữa dưới lên
+                    r: Math.random() * 6 + 4,
+                    dx: Math.random() * 10 - 5,
+                    dy: Math.random() * -15 - 5,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    tilt: Math.floor(Math.random() * 10) - 10,
+                    tiltAngleInc: (Math.random() * 0.07) + 0.05,
+                    tiltAngle: 0
+                });
+            }
+
+            function render() {
+                requestAnimationFrame(render);
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    p.tiltAngle += p.tiltAngleInc;
+                    p.y += (Math.cos(p.tiltAngle) + 1 + p.r / 2) / 2;
+                    p.x += Math.sin(p.tiltAngle) * 2;
+                    p.dy += 0.1; // Gravity
+                    p.y += p.dy;
+                    
+                    ctx.beginPath();
+                    ctx.lineWidth = p.r;
+                    ctx.strokeStyle = p.color;
+                    ctx.moveTo(p.x + p.tilt + p.r, p.y);
+                    ctx.lineTo(p.x + p.tilt, p.y + p.tilt + p.r);
+                    ctx.stroke();
+                });
+            }
+            render();
+            // Dừng sau 5 giây
+            setTimeout(() => { canvas.style.opacity = '0'; canvas.style.transition = 'opacity 2s'; }, 3000);
+            setTimeout(() => { canvas.remove(); }, 5000);
+        }
+
+    </script>
+</body>
+</html>
